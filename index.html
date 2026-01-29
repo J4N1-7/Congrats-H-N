@@ -1,0 +1,149 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huzaifa & Neha | Valima</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --maroon: #4a0404; --gold: #d4af37; --cream: #fffdf5; }
+
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #000; font-family: 'serif'; }
+
+        /* THE ZOOM & FADE COVER */
+        #cover-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('cover.jpg') no-repeat center center / cover;
+            z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+            /* Smooth transition for both scale and opacity */
+            transition: transform 2s ease-out, opacity 1.5s ease-out;
+            cursor: pointer;
+        }
+
+        /* ZOOM & FADE ACTION */
+        .opened #cover-page {
+            transform: scale(1.4); /* Zooms into the image */
+            opacity: 0;            /* Fades it out */
+            pointer-events: none;  /* Allows interaction with card underneath */
+        }
+
+        /* MAIN CONTENT AREA */
+        #main-content {
+            height: 100vh; width: 100%; background: var(--maroon);
+            display: flex; flex-direction: column; align-items: center; 
+            position: relative; padding: 20px 0; overflow-y: auto;
+        }
+
+        .invitation-image {
+            width: 85%; max-width: 450px; margin-top: 20px;
+            border: 4px solid var(--gold); box-shadow: 0 0 30px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        /* UNIFIED TIMER ROW */
+        .timer-row { 
+            display: flex; gap: 8px; margin: 30px 0; z-index: 10;
+        }
+
+        .time-box { 
+            background: rgba(212, 175, 55, 0.1); 
+            padding: 10px; border-radius: 5px; 
+            min-width: 60px; text-align: center; 
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .time-box span { display: block; font-size: 1.4rem; font-family: 'Cinzel Decorative'; font-weight: bold; }
+        .time-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* GOLDEN SNOWFLAKES (CONFETTI) */
+        .snowflake {
+            position: absolute; color: var(--gold); font-size: 1.2rem;
+            top: -20px; user-select: none; z-index: 5;
+            animation: fall 6s linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        #music-btn {
+            position: fixed; bottom: 20px; right: 20px; z-index: 150;
+            background: var(--gold); border: 2px solid white; border-radius: 50%; 
+            width: 45px; height: 45px; cursor: pointer;
+        }
+    </style>
+</head>
+<body id="body">
+
+    <button id="music-btn" onclick="toggleMusic()">🎵</button>
+    <audio id="bg-music" loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+    <div id="cover-page" onclick="revealInvite()">
+        <div style="color: white; padding: 50px 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); width: 100%; text-align: center;">
+            <p style="letter-spacing: 5px; font-family: 'Cinzel Decorative';">TAP TO OPEN</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <img src="card.jpg" class="invitation-image">
+
+        <div class="timer-row">
+            <div class="time-box"><span id="days">00</span><div class="time-label">Days</div></div>
+            <div class="time-box"><span id="hours">00</span><div class="time-label">Hrs</div></div>
+            <div class="time-box"><span id="mins">00</span><div class="time-label">Min</div></div>
+            <div class="time-box"><span id="secs">00</span><div class="time-label">Sec</div></div>
+        </div>
+        
+        <p style="color: var(--gold); font-family: 'Great Vibes', cursive; font-size: 2.2rem; margin: 0;">Insha'Allah</p>
+    </div>
+
+    <script>
+        function revealInvite() {
+            document.getElementById('body').classList.add('opened');
+            
+            // Audio starts on tap
+            const m = document.getElementById('bg-music');
+            m.play().catch(e => console.log("Audio play blocked until interaction"));
+            
+            // Confetti starts falling
+            startConfetti();
+        }
+
+        function toggleMusic() {
+            const m = document.getElementById('bg-music');
+            m.paused ? m.play() : m.pause();
+        }
+
+        // Countdown Logic for March 4, 2026
+        const weddingDate = new Date("March 4, 2026 21:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = weddingDate - now;
+            
+            document.getElementById('days').innerText = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+            document.getElementById('hours').innerText = Math.max(0, Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
+            document.getElementById('mins').innerText = Math.max(0, Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)));
+            document.getElementById('secs').innerText = Math.max(0, Math.floor((diff % (1000 * 60)) / 1000));
+        }, 1000);
+
+        // Golden Snowflakes Function
+        function startConfetti() {
+            const symbols = ['❄', '✧', '✨', '✶'];
+            for(let i=0; i<45; i++) {
+                setTimeout(() => {
+                    let div = document.createElement('div');
+                    div.className = 'snowflake';
+                    div.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                    div.style.left = Math.random() * 100 + 'vw';
+                    div.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                    div.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                    document.getElementById('main-content').appendChild(div);
+                }, i * 150);
+            }
+        }
+    </script>
+</body>
+</html>
